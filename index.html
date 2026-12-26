@@ -1,0 +1,481 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Abaque"><meta name="theme-color" content="#0b63a5"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body style="margin:0"><title>Abaque chaudronnier</title>
+<meta name="claude:search" content="Abaque gratuit pour chaudronniers et tuyauteurs : développés de pliage, virole, cône, coude à secteurs, piquage, isométrie de tuyauterie, dimensions de tubes et brides, réglages de soudage. Application en français utilisable sur téléphone.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Mise en page : grille d'outils façon tiroirs d'atelier, puis une fiche par outil */
+:root{--bg:#e9edf0;--card:#fff;--fg:#17232d;--mut:#566774;--line:#c3ced6;--acc:#0b63a5;--on:#fff;--hot:#b4530a;--draw:#f4f8fb}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10171d;--card:#19232b;--fg:#e6edf2;--mut:#9aacb9;--line:#32424e;--acc:#5ab0ee;--on:#06121c;--hot:#f0a35c;--draw:#121b22;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10171d;--card:#19232b;--fg:#e6edf2;--mut:#9aacb9;--line:#32424e;--acc:#5ab0ee;--on:#06121c;--hot:#f0a35c;--draw:#121b22;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,sans-serif;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px}
+main{max-width:760px;margin:auto}
+h1{font:800 1.5rem/1.1 "Arial Narrow",system-ui,sans-serif;margin:0 0 12px;text-transform:uppercase;letter-spacing:.04em}
+h2{font-size:1.15rem;margin:0 0 10px}h3{font-size:.95rem;margin:16px 0 6px}
+nav{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin-bottom:12px}
+button{font:inherit;min-height:42px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:4px;cursor:pointer;padding:4px 8px}
+button[aria-current="true"]{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:700}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+section{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;min-width:0}
+.f{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+label{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;font-size:.8rem;color:var(--mut);min-width:0}
+input,select{font:inherit;width:100%;min-height:40px;padding:6px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--fg)}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:12px}
+.res div{background:var(--card);padding:8px}.res small{display:block;color:var(--mut)}.res b{font-size:1.2rem;color:var(--hot);font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.85rem}
+th,td{border:1px solid var(--line);padding:4px 7px;text-align:right;white-space:nowrap}th{color:var(--mut)}td:first-child,th:first-child{text-align:left}
+td.w{white-space:normal;text-align:left}
+svg{display:block;width:100%;max-height:420px;background:var(--draw);border:1px solid var(--line);margin-top:12px}
+svg *{vector-effect:non-scaling-stroke}
+.n{font-size:.83rem;color:var(--mut);margin:10px 0 0}.kr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 36px;gap:5px;margin-top:8px;align-items:end}.kr button{padding:0}
+.err{color:var(--hot);font-weight:700;margin-top:12px}
+</style>
+<main>
+<h1>Abaque chaudronnier</h1>
+<nav id="nav" aria-label="Outils"></nav>
+<section id="page"><p><b>L'application n'a pas démarré.</b></p><p>Si ce message reste affiché, cet écran montre la page sans la faire fonctionner (aperçu de fichier). Ouvrez-la dans un navigateur.</p></section>
+<p class="n">Outil gratuit, sans publicité. Les valeurs sont indicatives : en fabrication, le plan, le DMOS, la norme et la fiche fournisseur font foi. Contrôlez un premier traçage avant de couper une série.</p>
+</main>
+<script>window.onerror=function(m,f,l){var p=document.getElementById("page");if(p)p.textContent="Erreur au démarrage : "+m+" (ligne "+l+")"}</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), PI=Math.PI, rad=a=>a*PI/180;
+const f=(v,d=1)=>Number(v).toLocaleString('fr-FR',{maximumFractionDigits:d,minimumFractionDigits:0});
+const store={get(k){try{return localStorage.getItem('abq_'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('abq_'+k,v)}catch(e){}}};
+const RHO={"Acier":7.85,"Inox":8.0,"Aluminium":2.7,"Cuivre":8.9};
+/* DN, OD ISO */
+const DN=[15,20,25,32,40,50,65,80,100,125,150,200,250,300,350,400,450,500,600];
+const OD=[21.3,26.9,33.7,42.4,48.3,60.3,76.1,88.9,114.3,139.7,168.3,219.1,273,323.9,355.6,406.4,457,508,610];
+/* raccords DN15..300 : R coude 3D, demi-té, longueur réduction */
+const RC=[28,29,38,48,57,76,95,114,152,190,229,305,381,457];
+const TE=[25,29,38,48,57,64,76,86,105,124,143,178,216,254];
+const RD=[null,38,51,51,64,76,89,89,102,127,140,152,178,203];
+/* brides EN 1092-1 : D,K,n,L  (DN15..DN600) */
+const BR={
+PN6:"80,55,4,11;90,65,4,11;100,75,4,11;120,90,4,14;130,100,4,14;140,110,4,14;160,130,4,14;190,150,4,18;210,170,4,18;240,200,8,18;265,225,8,18;320,280,8,18;375,335,12,18;440,395,12,22;490,445,12,22;540,495,16,22;595,550,16,22;645,600,20,22;755,705,20,26",
+PN10:"95,65,4,14;105,75,4,14;115,85,4,14;140,100,4,18;150,110,4,18;165,125,4,18;185,145,8,18;200,160,8,18;220,180,8,18;250,210,8,18;285,240,8,22;340,295,8,22;395,350,12,22;445,400,12,22;505,460,16,22;565,515,16,26;615,565,20,26;670,620,20,26;780,725,20,30",
+PN16:"95,65,4,14;105,75,4,14;115,85,4,14;140,100,4,18;150,110,4,18;165,125,4,18;185,145,8,18;200,160,8,18;220,180,8,18;250,210,8,18;285,240,8,22;340,295,12,22;405,355,12,26;460,410,12,26;520,470,16,26;580,525,16,30;640,585,20,30;715,650,20,33;840,770,20,36",
+PN25:"95,65,4,14;105,75,4,14;115,85,4,14;140,100,4,18;150,110,4,18;165,125,4,18;185,145,8,18;200,160,8,18;235,190,8,22;270,220,8,26;300,250,8,26;360,310,12,26;425,370,12,30;485,430,16,30;555,490,16,33;620,550,16,36;670,600,20,36;730,660,20,36;845,770,20,39",
+PN40:"95,65,4,14;105,75,4,14;115,85,4,14;140,100,4,18;150,110,4,18;165,125,4,18;185,145,8,18;200,160,8,18;235,190,8,22;270,220,8,26;300,250,8,26;375,320,12,30;450,385,12,33;515,450,16,33;580,510,16,36;660,585,16,39;685,610,20,39;755,670,20,42;890,795,20,48"};
+const THREAD={11:"M10",14:"M12",18:"M16",22:"M20",26:"M24",30:"M27",33:"M30",36:"M33",39:"M36",42:"M39",48:"M45"};
+
+/* ---------- helpers UI ---------- */
+function inp(id,label,val,extra=''){return `<label>${label}<input id="${id}" type="number" inputmode="decimal" step="any" value="${store.get(id)??val}" ${extra}></label>`}
+function sel(id,label,opts,def){const s=store.get(id)??def;return `<label>${label}<select id="${id}">${opts.map(o=>{const[v,t]=Array.isArray(o)?o:[o,o];return `<option value="${v}" ${String(v)===String(s)?'selected':''}>${t}</option>`}).join('')}</select></label>`}
+const num=id=>parseFloat(String($(id).value).replace(',','.'));
+const res=a=>`<div class="res">${a.map(([l,v])=>`<div><small>${l}</small><b>${v}</b></div>`).join('')}</div>`;
+const tbl=(h,rows,cls='')=>`<div class="scroll"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${cls&&i?' class="w"':''}>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const err=m=>`<p class="err">${m}</p>`;
+const note=m=>`<p class="n">${m}</p>`;
+let lastPaths=null,holePaths=null,lastPlan=null;
+function svg(paths,texts=[]){ // paths: {pts,close,color,dash,w}
+ const all=paths.flatMap(p=>p.pts).concat(texts.map(t=>[t[0],t[1]]));
+ const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);
+ const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+ const m=Math.max(x1-x0,y1-y0)*.06+1, W=x1-x0+2*m, H=y1-y0+2*m, fs=Math.max(W,H*1.6)/42;
+ const body=paths.map(p=>`<path d="M${p.pts.map(q=>q[0].toFixed(2)+' '+q[1].toFixed(2)).join('L')}${p.close?'Z':''}" fill="none" stroke="${p.color||'var(--acc)'}" stroke-width="${p.w||2}" ${p.dash?'stroke-dasharray="5 4"':''}/>`).join('');
+ const tx=texts.map(t=>`<text x="${t[0]}" y="${t[1]}" font-size="${fs}" fill="var(--fg)" text-anchor="middle">${t[2]}</text>`).join('');
+ lastPaths=Object.assign(paths,{texts});
+ return `<svg viewBox="${x0-m} ${y0-m} ${W} ${H}" role="img" aria-label="Tracé">${body}${tx}</svg>`;
+}
+const dnSel=(id,label,def,max=DN.length)=>sel(id,label,DN.slice(0,max).map((d,i)=>[i,`DN${d} (Ø${String(OD[i]).replace('.',',')})`]),def);
+
+/* ---------- outils ---------- */
+const T={};
+T.pliage={n:"Pliage",t:"Développé de pliage",
+ form:()=>`<div class="f">${inp('p_e','Épaisseur (mm)',3)}${inp('p_r','Rayon intérieur (mm)',3)}${inp('p_L','Longueur du pli (mm)',1000)}${inp('p_k','Facteur K (vide = DIN 6935)','')}${sel('p_m','Matière (Rm)',[[400,'Acier S235/S355'],[650,'Inox'],[250,'Aluminium']],400)}</div>
+ <label style="margin-top:8px">Cotes extérieures, séparées par des ; <input id="p_c" value="${store.get('p_c')??'50 ; 100 ; 50'}"></label>
+ <label style="margin-top:8px">Angles de pliage (0° = tôle plate, 90° = équerre) <input id="p_a" value="${store.get('p_a')??'90 ; 90'}"></label>`,
+ calc(){const e=num('p_e'),r=num('p_r'),L=num('p_L'),Rm=+$('p_m').value;
+  const list=id=>$(id).value.split(';').map(s=>parseFloat(s.trim().replace(',','.'))).filter(v=>!isNaN(v));
+  const c=list('p_c'),a=list('p_a');
+  if(!(e>0&&r>=0))return err("Saisissez une épaisseur positive et un rayon.");
+  if(c.length<2||a.length!==c.length-1)return err("Il faut un angle de moins que de cotes (ex. 3 cotes, 2 angles).");
+  if(a.some(x=>x<=0||x>150))return err("Angles acceptés : de 1 à 150°.");
+  let K=num('p_k');if(isNaN(K))K=Math.min(1,Math.max(0,.65+.5*Math.log10(Math.max(r,.01)/e)))/2;
+  const rows=a.map((x,i)=>{const BA=rad(x)*(r+K*e),BD=2*(r+e)*Math.tan(rad(x)/2)-BA;return[i+1,x,BA,BD]});
+  const dev=c.reduce((s,v)=>s+v,0)-rows.reduce((s,v)=>s+v[3],0);
+  let pos=0;const traits=rows.map((row,i)=>{const prev=i?rows[i-1][3]/2:0;pos+=c[i]-prev-row[3]/2;return pos});
+  const V=8*e,F=1.42*Rm*e*e*(L/1000)/V;
+  const h=Math.max(dev*.35,20),paths=[{pts:[[0,0],[dev,0],[dev,h],[0,h]],close:1}].concat(traits.map(x=>({pts:[[x,0],[x,h]],dash:1,color:'var(--hot)'})));
+  return res([['Longueur développée',f(dev,2)+' mm'],['Facteur K',f(K,3)],['Vé conseillé (8×e)',f(V,0)+' mm'],['Bord mini (≈0,7×Vé)',f(.7*V,0)+' mm'],['Effort de pliage',f(F/9.81,1)+' t']])
+  +tbl(['Pli','Angle °','Longueur d\'arc','Perte au pli','Axe du pli depuis le bord'],rows.map((x,i)=>[x[0],f(x[1]),f(x[2],2),f(x[3],2),f(traits[i],2)]))
+  +svg(paths,traits.map((x,i)=>[x,h/2,'P'+(i+1)]));}};
+
+T.virole={n:"Virole",t:"Développé de virole",
+ form:()=>`<div class="f">${inp('v_d','Diamètre (mm)',500)}${sel('v_t','Ce diamètre est',['Extérieur','Intérieur','Fibre neutre'],'Extérieur')}${inp('v_e','Épaisseur (mm)',5)}${inp('v_h','Hauteur (mm)',1000)}${sel('v_m','Matière',Object.keys(RHO),'Acier')}</div>`,
+ calc(){const d=num('v_d'),e=num('v_e'),h=num('v_h'),t=$('v_t').value;const dn=t==='Extérieur'?d-e:t==='Intérieur'?d+e:d;
+  if(!(dn>0&&e>0&&h>0))return err("Vérifiez diamètre, épaisseur et hauteur.");
+  const L=PI*dn,m=L*h*e*RHO[$('v_m').value]/1e6;
+  return res([['Longueur développée',f(L,1)+' mm'],['Hauteur',f(h)+' mm'],['Diagonale (équerrage)',f(Math.hypot(L,h),1)+' mm'],['Diamètre neutre',f(dn,2)+' mm'],['Masse',f(m,1)+' kg']])
+  +svg([{pts:[[0,0],[L,0],[L,h],[0,h]],close:1},{pts:[[0,0],[L,h]],dash:1,color:'var(--hot)'}],[[L/2,-h*.02,f(L,1)]])+note("Prévoir les amorces de roulage et le jeu de soudage selon votre préparation.");}};
+
+T.reduc={n:"Réduction",t:"Réduction et cône",
+ form:()=>`<div class="f">${sel('r_t','Type',[['c','Concentrique'],['x','Excentrique (une génératrice droite)']],'c')}${inp('r_D','Grand Ø extérieur',400)}${inp('r_d','Petit Ø extérieur',200)}${inp('r_H','Hauteur (mm)',300)}${inp('r_e','Épaisseur (mm)',3)}</div>`,
+ calc(){const e=num('r_e'),D=num('r_D')-e,d=num('r_d')-e,H=num('r_H');
+  if(!(d>0&&D>d&&H>0&&e>0))return err("Le grand diamètre doit dépasser le petit, avec une hauteur positive.");
+  if($('r_t').value==='c'){
+   const g=Math.hypot(H,(D-d)/2),R=g*D/(D-d),r=R-g,th=180*(D-d)/g;
+   const arc=(rr,n=72)=>Array.from({length:n+1},(_,i)=>{const a=rad(-th/2+th*i/n);return[rr*Math.sin(a),-rr*Math.cos(a)]});
+   return res([['Grand rayon R',f(R)+' mm'],['Petit rayon r',f(r)+' mm'],['Génératrice',f(g)+' mm'],['Angle',f(th,2)+' °'],['Corde du grand arc',f(2*R*Math.sin(rad(th/2)))+' mm'],['Corde du petit arc',f(2*r*Math.sin(rad(th/2)))+' mm'],['Grand arc',f(PI*D)+' mm'],['Petit arc',f(PI*d)+' mm']])
+    +svg([{pts:arc(R).concat(arc(r).reverse()),close:1}])+note("Tracé sur la fibre neutre. Tracez les deux arcs depuis le même centre, puis reportez la corde.");
+  }
+  const N=24,R=D/2,r=d/2,o=R-r;
+  const A=i=>[R*Math.cos(2*PI*i/N),R*Math.sin(2*PI*i/N),0],B=i=>[o+r*Math.cos(2*PI*i/N),r*Math.sin(2*PI*i/N),H];
+  const dist=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]);
+  const inter=(p,a,q,b,s)=>{const dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy),x=(a*a-b*b+l*l)/(2*l),h=Math.sqrt(Math.max(0,a*a-x*x));return[p[0]+x*dx/l-s*h*dy/l,p[1]+x*dy/l+s*h*dx/l]};
+  const a=[[0,0]],b=[[0,dist(A(0),B(0))]],ar=PI*D/N,br=PI*d/N;
+  for(let i=0;i<N;i++){b.push(inter(a[i],dist(A(i),B(i+1)),b[i],br,-1));a.push(inter(a[i],ar,b[i+1],dist(A(i+1),B(i+1)),-1));}
+  const flip=p=>[p[0],-p[1]];
+  const gens=a.map((p,i)=>({pts:[flip(p),flip(b[i])],w:1,color:'var(--mut)'}));
+  const rows=a.slice(0,N/2+1).map((p,i)=>[i,f(dist(A(i),B(i))),i<N/2?f(dist(A(i),B(i+1))):'–']);
+  return res([['Arc de base par division',f(ar,2)+' mm'],['Arc de tête par division',f(br,2)+' mm'],['Divisions',N]])
+   +svg([{pts:a.map(flip).concat(b.map(flip).reverse()),close:1}].concat(gens),[0,6,12,18,24].map(i=>[b[i][0],-b[i][1],String(i)]))
+   +tbl(['Repère','Génératrice i','Diagonale base i → tête i+1'],rows)+note("Triangulation sur la fibre neutre. Le repère 0 est la génératrice droite. La seconde moitié est symétrique.");}};
+
+T.tremie={n:"Trémie",t:"Trémie carré-rond (ou rectangle-rond)",
+ form:()=>`<div class="f">${inp('m_L','Longueur base ext. (X)',600)}${inp('m_l','Largeur base ext. (Y)',400)}${inp('m_d','Ø ext. sortie ronde',250)}${inp('m_H','Hauteur (mm)',350)}${inp('m_x','Désaxage X (mm)',0)}${inp('m_y','Désaxage Y (mm)',0)}${inp('m_e','Épaisseur (mm)',2)}</div>`,
+ calc(){const e=num('m_e'),a=num('m_L')-e,b=num('m_l')-e,d=num('m_d')-e,H=num('m_H'),dx=num('m_x')||0,dy=num('m_y')||0;
+  if(!(e>0&&a>0&&b>0&&d>0&&H>0))return err("Toutes les cotes doivent être positives et supérieures à l'épaisseur.");
+  const n=24,q=6,P=i=>[dx+d/2*Math.cos(2*PI*i/n),dy+d/2*Math.sin(2*PI*i/n),H];
+  const C=[[a/2,b/2,0],[-a/2,b/2,0],[-a/2,-b/2,0],[a/2,-b/2,0]],M=[a/2,0,0];
+  const dist=(u,v)=>Math.hypot(u[0]-v[0],u[1]-v[1],u[2]-v[2]);
+  const inter=(p,r1,t,r2)=>{const X=t[0]-p[0],Y=t[1]-p[1],l=Math.hypot(X,Y),x=(r1*r1-r2*r2+l*l)/(2*l),h=Math.sqrt(Math.max(0,r1*r1-x*x));return[p[0]+x*X/l+h*Y/l,p[1]+x*Y/l-h*X/l]};
+  let B3=M,T3=P(0),B=[0,0],Tp=[0,dist(M,P(0))];const bases=[B],tops=[Tp],lines=[];
+  const base=p=>{B=inter(B,dist(B3,p),Tp,dist(T3,p));B3=p;bases.push(B);lines.push([B,Tp])};
+  const top=p=>{Tp=inter(B,dist(B3,p),Tp,PI*d/n);T3=p;tops.push(Tp);lines.push([B,Tp])};
+  base(C[0]);for(let k=0;k<4;k++){for(let i=k*q+1;i<=(k+1)*q;i++)top(P(i));base(k<3?C[k+1]:M)}
+  const fl=p=>[p[0],-p[1]],names=['M','A','B','C','D','M'];
+  const paths=[{pts:bases.map(fl).concat(tops.map(fl).reverse()),close:1}].concat(lines.slice(0,-1).map(l=>({pts:l.map(fl),w:1,color:'var(--mut)'})));
+  return res([['Génératrice de coupe M-0',f(dist(M,P(0)))+' mm'],['Arc par division (rond)',f(PI*d/n,2)+' mm'],['Développé du rond',f(PI*d)+' mm']])
+   +svg(paths,bases.map((p,i)=>[p[0],-p[1],names[i]]).concat([0,6,12,18,24].map(i=>[tops[i][0],-tops[i][1],String(i%24)])))
+   +'<h3>Longueurs vraies</h3>'+tbl(['Angle de base','Vers les points','Longueurs (mm)'],C.map((c,k)=>[names[k+1],k*q+' à '+(k+1)*q,Array.from({length:q+1},(_,j)=>f(dist(c,P(k*q+j)))).join(' · ')]),'w')
+   +note("A à D sont les quatre angles de la base, dans le sens trigonométrique vu de dessus, A étant en X+ Y+. M est le milieu du côté X+, où se fait la soudure. Tracé sur la fibre neutre ; les traits fins guident le pliage progressif.");}};
+
+T.coude={n:"Coude",t:"Coude à secteurs (gabarit de coupe)",
+ form:()=>`<div class="f">${inp('c_D','Ø extérieur tube',219.1)}${inp('c_R','Rayon à l\'axe',305)}${inp('c_A','Angle du coude °',90)}${inp('c_n','Nombre d\'éléments',4,'min="2" max="12"')}</div>`,
+ calc(){const D=num('c_D'),R=num('c_R'),A=num('c_A'),n=Math.round(num('c_n'));
+  if(!(D>0&&R>D/2&&A>0&&A<=180&&n>=2&&n<=12))return err("Rayon supérieur au demi-diamètre, angle 1 à 180°, 2 à 12 éléments.");
+  const beta=A/(2*(n-1)),t=Math.tan(rad(beta)),N=16;
+  const y=i=>(R-D/2*Math.cos(2*PI*i/N))*t,x=i=>PI*D*i/N,I=[...Array(N+1).keys()];
+  const fine=Array.from({length:145},(_,i)=>[PI*D*i/144,-(R-D/2*Math.cos(2*PI*i/144))*t]);
+  return res([['Angle de coupe',f(beta,2)+' °'],['Soudures',n-1],['Élément d\'extrémité, axe',f(R*t,1)+' mm'],['Élément central, axe',f(2*R*t,1)+' mm'],['Développé du tube',f(PI*D,1)+' mm']])
+  +svg([{pts:[[0,0],...fine,[PI*D,0]],close:1}].concat(I.map(i=>({pts:[[x(i),0],[x(i),-y(i)]],w:1,color:'var(--mut)'}))),[0,4,8,12,16].map(i=>[x(i),-y(i)-D*.03,String(i)]))
+  +tbl(['Repère','Abscisse','Extrémité','Central'],I.map(i=>[i,f(x(i)),f(y(i)),f(2*y(i))]))+note("Repère 0 à l'intrados. Ajoutez la longueur droite éventuelle aux éléments d'extrémité. Tournez les éléments de 180° pour les tailler dans le même tube.");}};
+
+T.piq={n:"Piquage / Té",t:"Piquage et té (gueule de loup)",
+ form:()=>`<div class="f">${inp('q_D','Ø ext. collecteur',219.1)}${inp('q_E','Ép. collecteur',6.3)}${inp('q_d','Ø ext. piquage',114.3)}${inp('q_e','Ép. piquage',3.6)}${inp('q_a','Angle entre axes °',90)}${inp('q_o','Désaxage (mm)',0)}${inp('q_H','Longueur depuis l\'axe',300)}${sel('q_t','Montage',[['p','Posé sur le collecteur'],['n','Pénétrant']],'p')}</div>`,
+ calc(){const D=num('q_D'),E=num('q_E'),d=num('q_d'),e=num('q_e'),al=num('q_a'),o=num('q_o'),H=num('q_H'),p=$('q_t').value==='p';
+  const R=(p?D:D-2*E)/2,r=(p?d-2*e:d)/2,a=rad(al);
+  if(!(r>0&&R>0&&al>=15&&al<=90&&H>0))return err("Angle de 15 à 90°, épaisseurs cohérentes.");
+  if(r+Math.abs(o)>R+1e-9)return err("Le piquage (avec son désaxage) dépasse le collecteur.");
+  const tt=ph=>(Math.sqrt(Math.max(0,R*R-(r*Math.sin(ph)+o)**2))-r*Math.cos(ph)*Math.cos(a))/Math.sin(a);
+  const len=i=>H-tt(2*PI*i/24),x=i=>PI*d*i/24,I=[...Array(25).keys()];
+  if(I.some(i=>len(i)<0))return err("Longueur depuis l'axe trop courte pour ce diamètre.");
+  const fine=Array.from({length:181},(_,i)=>[PI*d*i/180,-len(i*24/180)]);
+  const hole=Array.from({length:181},(_,i)=>{const ph=2*PI*i/180;return[tt(ph)*Math.cos(a)-r*Math.cos(ph)*Math.sin(a),(D/2)*Math.asin(Math.max(-1,Math.min(1,(r*Math.sin(ph)+o)/(D/2))))]});
+  const g=svg([{pts:[[0,0],...fine,[PI*d,0]],close:1}].concat(I.filter(i=>i%2===0).map(i=>({pts:[[x(i),0],[x(i),-len(i)]],w:1,color:'var(--mut)'}))),[0,6,12,18,24].map(i=>[x(i),-len(i)-d*.04,String(i)]));
+  const main=lastPaths;
+  const hx=hole.map(q=>q[0]),hy=hole.map(q=>q[1]);
+  const h=svg([{pts:hole,close:1},{pts:[[Math.min(...hx),0],[Math.max(...hx),0]],dash:1,color:'var(--mut)',w:1}]);
+  holePaths=lastPaths;lastPaths=main;
+  return res([['Développé piquage',f(PI*d)+' mm'],['Longueur maxi',f(Math.max(...I.map(len)))+' mm'],['Longueur mini',f(Math.min(...I.map(len)))+' mm'],['Trou : longueur × arc',f(Math.max(...hx)-Math.min(...hx))+' × '+f(Math.max(...hy)-Math.min(...hy))]])
+  +'<h3>Gabarit du piquage (à enrouler)</h3>'+g+tbl(['Repère (sur 24)','Abscisse','Longueur à reporter'],I.map(i=>[i,f(x(i)),f(len(i))]))
+  +'<h3>Trou du collecteur (développé)</h3>'+h+note("Té égal : même diamètre pour le collecteur et le piquage, angle 90°. Le chanfrein et le jeu sont à ajouter.");}};
+
+const DIRS={N:[0,0,-1],S:[0,0,1],E:[1,0,0],O:[-1,0,0],H:[0,1,0],B:[0,-1,0]};
+T.iso={n:"Plan tuyauterie",t:"Isométrie et longueurs de coupe",
+ form:()=>`<div class="f">${dnSel('i_dn','Diamètre',8,14)}${inp('i_t','Épaisseur (mm)',3.6)}${inp('i_j','Jeu de soudage (mm)',2)}${inp('i_b1','Retrait bride départ (mm)',0)}${inp('i_b2','Retrait bride arrivée (mm)',0)}</div>
+ <label style="margin-top:8px">Tronçons : direction et cote d'axe en mm. N, S, E, O, H (haut), B (bas)<input id="i_s" value="${store.get('i_s')??'E 1000 ; H 600 ; N 800 ; E 500'}"></label>`,
+ calc(){const i=+$('i_dn').value,R=RC[i],j=num('i_j')||0,t=num('i_t'),b1=num('i_b1')||0,b2=num('i_b2')||0;
+  const segs=$('i_s').value.split(';').map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.toUpperCase().match(/^([NSEOHB])\s*(\d+(?:[.,]\d+)?)$/);return m&&{d:m[1],L:parseFloat(m[2].replace(',','.'))}});
+  if(!segs.length||segs.some(s=>!s))return err("Écrivez par exemple : E 1000 ; H 600 ; N 800");
+  let elbows=0;const turn=k=>{if(k<1||k>=segs.length)return false;const a=DIRS[segs[k-1].d],b=DIRS[segs[k].d];return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]===0};
+  for(let k=1;k<segs.length;k++){if(turn(k))elbows++;else if(segs[k].d!==segs[k-1].d)return err("Un demi-tour direct est impossible entre les tronçons "+k+" et "+(k+1)+".")}
+  const rows=segs.map((s,k)=>{let c=s.L;const n=segs.length;
+    if(turn(k))c-=R+j; else if(k>0)c-=j/2;
+    if(turn(k+1))c-=R+j; else if(k<n-1)c-=j/2;
+    if(k===0)c-=b1; if(k===n-1)c-=b2; return[k+1,s.d,s.L,c]});
+  const pr=p=>[(p[0]-p[2])*.866,(p[0]+p[2])*.5-p[1]];
+  let p=[0,0,0];const pts=[pr(p)],tx=[];
+  segs.forEach((s,k)=>{const v=DIRS[s.d],q=p.map((c,a)=>c+v[a]*s.L),m=pr(p.map((c,a)=>(c+q[a])/2));tx.push([m[0],m[1]-Math.max(...segs.map(z=>z.L))*.045,`T${k+1} : ${f(s.L)}`]);p=q;pts.push(pr(p))});
+  const tot=rows.reduce((s,r)=>s+Math.max(0,r[3]),0),kgm=(OD[i]-t)*t*.02466,me=kgm*(PI/2*R)/1000;
+  const bad=rows.some(r=>r[3]<0)?err("Au moins un tronçon est trop court pour les coudes choisis."):'';
+  const ref=Math.max(...segs.map(s=>s.L));
+  return bad+svg([{pts,w:4},{pts:[[pts[0][0],pts[0][1]-ref*.15],[pts[0][0],pts[0][1]-ref*.28]],w:1,color:'var(--mut)'}],tx.concat([[pts[0][0],pts[0][1]-ref*.3,'H']]))
+  +tbl(['Tronçon','Dir.','Cote d\'axe','Longueur de coupe'],rows.map(r=>[r[0],r[1],f(r[2]),f(r[3])]))
+  +res([['Coudes 90° 3D (R '+R+')',elbows],['Tube droit total',f(tot/1000,2)+' m'],['Masse acier estimée',f(tot/1000*kgm+elbows*me,1)+' kg']])
+  +note("Seuls les coudes à 90° sont gérés. Pour un té ou un piquage, faites un tracé par branche.");}};
+
+T.calp={n:"Baïonnette",t:"Baïonnette, longueur vraie et coupe entre raccords",
+ form:()=>`<div class="f">${inp('b_x','Avancée (mm)',500)}${inp('b_y','Déport (mm)',300)}${inp('b_z','Dénivelé (mm)',0)}${dnSel('b_dn','Diamètre',5,14)}${inp('b_j','Jeu de soudage (mm)',2)}</div>`,
+ calc(){const x=num('b_x'),y=num('b_y')||0,z=num('b_z')||0,i=+$('b_dn').value,j=num('b_j')||0;
+  const dep=Math.hypot(y,z);if(!(x>=0&&dep>0))return err("Indiquez un déport ou un dénivelé.");
+  const L=Math.hypot(x,dep),an=Math.atan2(dep,x)*180/PI,take=RC[i]*Math.tan(rad(an/2));
+  return res([['Longueur vraie axe à axe',f(L)+' mm'],['Angle des coudes',f(an,2)+' °'],['Retrait par coude',f(take)+' mm'],['Coupe de la diagonale',f(L-2*take-2*j)+' mm'],['Déport réel',f(dep)+' mm']])+note("Coudes 3D recoupés à l'angle indiqué.");}};
+
+T.tubes={n:"Tubes",t:"Dimensions et masse des tubes",
+ form:()=>`<div class="f">${dnSel('t_dn','Diamètre',8)}${inp('t_t','Épaisseur (mm)',3.6)}${inp('t_L','Longueur (m)',6)}${sel('t_m','Matière',Object.keys(RHO),'Acier')}</div>`,
+ calc(){const i=+$('t_dn').value,t=num('t_t'),L=num('t_L'),rho=RHO[$('t_m').value],D=OD[i];
+  if(!(t>0&&t<D/2&&L>0))return err("Épaisseur ou longueur incorrecte.");
+  const kgm=PI*(D-t)*t*rho/1000;
+  const sch=[["1/2\"",21.3,2.77,3.73],["3/4\"",26.7,2.87,3.91],["1\"",33.4,3.38,4.55],["1\"1/4",42.2,3.56,4.85],["1\"1/2",48.3,3.68,5.08],["2\"",60.3,3.91,5.54],["2\"1/2",73,5.16,7.01],["3\"",88.9,5.49,7.62],["4\"",114.3,6.02,8.56],["5\"",141.3,6.55,9.53],["6\"",168.3,7.11,10.97],["8\"",219.1,8.18,12.7],["10\"",273,9.27,15.09],["12\"",323.8,10.31,17.48]];
+  return res([['Ø extérieur',f(D)+' mm'],['Ø intérieur',f(D-2*t,2)+' mm'],['Masse au mètre',f(kgm,2)+' kg/m'],['Masse totale',f(kgm*L,1)+' kg'],['Volume intérieur',f(PI*(D-2*t)**2/4/1000*L,1)+' L'],['Surface à peindre',f(PI*D/1000*L,2)+' m²']])
+  +'<h3>Série métrique ISO</h3>'+tbl(['DN','Ø ext.'],DN.map((d,k)=>[d,f(OD[k])]))
+  +'<h3>Série ASME B36.10 (pouces)</h3>'+tbl(['NPS','Ø ext.','Ép. Sch40','Ép. Sch80'],sch.map(r=>[r[0],f(r[1]),f(r[2],2),f(r[3],2)]));}};
+
+T.racc={n:"Raccords",t:"Coudes, tés et réductions à souder",
+ form:()=>'',
+ calc(){return tbl(['DN','Ø ext.','Coude 90° 3D : axe à face','Coude 45° : axe à face','Té égal : axe à face','Réduction : longueur'],RC.map((r,i)=>[DN[i],f(OD[i]),r,f(r*Math.tan(rad(22.5)),0),TE[i],RD[i]??'–']))+note("Cotes en mm, types courants EN 10253 / ASME B16.9 (coude long rayon). La longueur de réduction est donnée selon le grand DN. Vérifiez la fiche du fournisseur.");}};
+
+T.brides={n:"Brides",t:"Brides EN 1092-1",
+ form:()=>`<div class="f">${sel('f_pn','Pression',Object.keys(BR),'PN16')}${dnSel('f_dn','Diamètre',8)}</div>`,
+ calc(){const rows=BR[$('f_pn').value].split(';').map(s=>s.split(',').map(Number)),i=+$('f_dn').value,[D,K,n,L]=rows[i];
+  const circ=(rr,cx=0,cy=0)=>Array.from({length:73},(_,k)=>[cx+rr*Math.cos(k*PI/36),cy+rr*Math.sin(k*PI/36)]);
+  const holes=Array.from({length:n},(_,k)=>{const a=-PI/2+PI/n+2*PI*k/n;return{pts:circ(L/2,K/2*Math.cos(a),K/2*Math.sin(a))}});
+  return res([['Ø extérieur D',D+' mm'],['Ø perçage K',K+' mm'],['Nombre de trous',n],['Ø des trous',L+' mm'],['Boulons',THREAD[L]],['Corde entre trous',f(K*Math.sin(PI/n),2)+' mm']])
+  +svg([{pts:circ(D/2)},{pts:circ(K/2),dash:1,color:'var(--mut)',w:1},{pts:circ(OD[i]/2)},...holes])
+  +note("Trous placés de part et d'autre des axes principaux.")
+  +tbl(['DN','D','K','Trous','Ø trou','Vis'],rows.map((r,k)=>[DN[k],r[0],r[1],r[2],r[3],THREAD[r[3]]]));}};
+
+T.soud={n:"Intensité",t:"Réglages de soudage",
+ form:()=>`<div class="f">${sel('s_p','Procédé',[['111','111 Électrode enrobée'],['141','141 TIG'],['135','135 MAG / MIG']],'141')}${sel('s_m','Matière',['Acier','Inox','Aluminium'],'Acier')}${inp('s_e','Épaisseur (mm)',3)}</div>`,
+ calc(){const p=$('s_p').value,m=$('s_m').value,e=num('s_e');if(!(e>0))return err("Indiquez l'épaisseur.");
+  let out='';
+  if(p==='141'){const k=m==='Aluminium'?[35,45]:m==='Inox'?[25,35]:[30,40];const hi=Math.min(320,k[1]*e),lo=Math.min(280,k[0]*e),I=(lo+hi)/2;
+   const w=I<=80?'1,6':I<=170?'2,4':I<=250?'3,2':'4,0';
+   out=res([['Intensité de départ',f(lo,0)+' à '+f(hi,0)+' A'],['Courant',m==='Aluminium'?'AC':'DC, pôle − à la torche'],['Tungstène',w+' mm'],['Apport',e<2?'1,0 à 1,6 mm':e<5?'1,6 à 2,4 mm':'2,4 à 3,2 mm'],['Argon',I<150?'6 à 10 L/min':'10 à 15 L/min']])
+    +(e>6?note("Au-delà de 6 mm, prévoir chanfrein et plusieurs passes. L'intensité est par passe."):'');}
+  else if(p==='111'){if(m==='Aluminium')return err("L'électrode enrobée est déconseillée sur aluminium : choisissez TIG ou MIG.");
+   const d=e<2?'2,0':e<3.5?'2,5':e<8?'3,2':'4,0',r={'2,0':[40,60],'2,5':[60,90],'3,2':[90,130],'4,0':[130,180]}[d];const c=m==='Inox'?.85:1;
+   out=res([['Ø électrode',d+' mm'],['Intensité',f(r[0]*c,0)+' à '+f(r[1]*c,0)+' A']])+tbl(['Ø électrode','Rutile, à plat'],[['2,0','40 à 60 A'],['2,5','60 à 90 A'],['3,2','90 à 130 A'],['4,0','130 à 180 A'],['5,0','180 à 240 A']])+note("En verticale montante ou au plafond, partez environ 10 à 15 % plus bas.");}
+  else{const w=e<2?'0,8':e<=6?'1,0':'1,2';
+   out=res([['Ø fil',(m==='Aluminium'&&w!=='1,2'?'1,0 à 1,2':w)+' mm'],['Intensité de départ',f(Math.min(280,Math.max(50,35*e+20)),0)+' A'],['Tension',f(Math.min(31,14+.05*Math.min(280,Math.max(50,35*e+20))),1)+' V'],['Gaz',m==='Acier'?'Ar + 8 à 20 % CO₂':m==='Inox'?'Ar + 2 % CO₂':'Argon pur'],['Débit',m==='Aluminium'?'15 à 20 L/min':'12 à 18 L/min']])
+    +tbl(['Fil','Intensité','Tension'],[['0,8','50 à 180 A','16 à 23 V'],['1,0','80 à 250 A','17 à 27 V'],['1,2','120 à 350 A','19 à 32 V']]);}
+  return out+note("Point de départ à affiner sur une chute. Sur un travail qualifié, suivez le DMOS.");}};
+
+T.gaz={n:"Débit de gaz",t:"Débit de gaz et autonomie de bouteille",
+ form:()=>`<div class="f">${inp('g_q','Débit (L/min)',10)}${inp('g_v','Bouteille (litres d\'eau)',11)}${inp('g_p','Pression restante (bar)',200)}</div>`,
+ calc(){const q=num('g_q'),v=num('g_v'),p=num('g_p');if(!(q>0&&v>0&&p>0))return err("Saisissez des valeurs positives.");
+  const gaz=v*p,min=gaz/q;
+  return res([['Gaz disponible',f(gaz/1000,2)+' m³'],['Autonomie à l\'arc',Math.floor(min/60)+' h '+String(Math.floor(min%60)).padStart(2,'0')]])
+  +tbl(['Situation','Débit usuel'],[['TIG, buse n° 4 à 5','5 à 8 L/min'],['TIG, buse n° 6 à 8','8 à 12 L/min'],['TIG, inversion inox','3 à 8 L/min'],['MIG/MAG','environ 10 × Ø du fil'],['Aluminium ou courant d\'air','augmenter modérément, protéger le poste']])+note("Autonomie approchée. Un débit trop fort crée des turbulences et des porosités.");}};
+
+const ROWS0=[[1200,6,45,45],[850,8,45,45],[430,10,0,0]];
+function getRows(){try{const r=JSON.parse(store.get('k_rows'));if(Array.isArray(r)&&r.length)return r.map(x=>x.map(v=>v===''?'':(isFinite(+v)?+v:'')))}catch(e){}return ROWS0.map(r=>[...r])}
+const readRows=()=>[...document.querySelectorAll('.kr')].map(d=>[...d.querySelectorAll('input')].map(i=>i.value));
+T.debit={n:"Débit de barres",t:"Débit de tubes rond, carré, rectangle",
+ form:()=>`<div class="f">${sel('k_f','Profil',[['c','Tube carré'],['r','Tube rectangle'],['o','Tube rond']],'c')}${inp('k_a','Côté A ou Ø ext. (mm)',40)}${inp('k_b','Côté B, rectangle (mm)',20)}${inp('k_t','Épaisseur (mm)',2)}${sel('k_o','Onglet, rectangle : sur le',[['a','côté A'],['b','côté B']],'a')}${sel('k_m','Matière',Object.keys(RHO),'Acier')}${inp('k_B','Longueur de barre (mm)',6000)}${inp('k_s','Trait de scie (mm)',3)}${inp('k_x','Affranchissement par barre (mm)',0)}</div>
+ <h3>Pièces</h3>${note("Longueur = la plus grande cote (pointe à pointe). Angle : 0 = coupe droite, 45 = onglet de cadre.")}
+ ${getRows().map((r,i)=>`<div class="kr">${['Longueur','Quantité','Angle bout 1','Angle bout 2'].map((l,j)=>`<label>${l}<input id="kr_${i}_${j}" type="number" inputmode="decimal" step="any" min="0" value="${r[j]}"></label>`).join('')}<button type="button" data-del="${i}" aria-label="Supprimer la pièce ${i+1}">×</button></div>`).join('')}
+ <p><button type="button" data-add="1">Ajouter une pièce</button></p>`,
+ calc(){const rows=readRows();store.set('k_rows',JSON.stringify(rows));
+  const sh=$('k_f').value,a=num('k_a'),b=sh==='r'?num('k_b'):a,t=num('k_t'),B=num('k_B'),sc=num('k_s')||0,x=num('k_x')||0,rho=RHO[$('k_m').value];
+  $('k_b').disabled=$('k_o').disabled=sh!=='r';
+  if(!(a>0&&b>0&&t>0&&2*t<Math.min(a,b)))return err("Vérifiez les cotes du tube et l'épaisseur.");
+  if(!(B>0&&sc>=0&&x>=0&&x<B))return err("Vérifiez la longueur de barre, le trait de scie et l'affranchissement.");
+  const h=sh==='r'&&$('k_o').value==='b'?b:a,tn=g=>Math.tan(rad(g)),k=g=>sc/Math.cos(rad(g));
+  const pieces=[];
+  for(const [n,row] of rows.entries()){
+   if(row.every(v=>v===''))continue;
+   const L=+row[0],q=+row[1],g1=+row[2]||0,g2=+row[3]||0,who='Pièce '+(n+1)+' : ';
+   if(!(L>0&&Number.isInteger(q)&&q>=0))return err(who+"indiquez une longueur et une quantité entière.");
+   if(!(g1>=0&&g1<=60&&g2>=0&&g2<=60))return err(who+"angles de 0 à 60°.");
+   const petite=L-h*(tn(g1)+tn(g2));
+   if(petite<=0)return err(who+"trop courte pour ces angles.");
+   if(x+L+(g1&&g2?sc:0)>B)return err(who+"ne tient pas dans une barre.");
+   if(pieces.length+q>500)return err("500 pièces maximum à la fois.");
+   for(let i=0;i<q;i++)pieces.push({L,g1,g2,petite});}
+  if(!pieces.length)return err("Ajoutez au moins une pièce.");
+  /* position d'une pièce à la suite d'une autre : mêmes angles = une seule coupe, emboîtée */
+  const place=(br,pc,s,e)=>{if(!br.p.length){const x0=x+(s?k(s):0);return{x0,end:x0+pc.L}}
+    const gap=Math.abs(br.g-s)<1e-9?k(s):k(br.g)+k(s),x0=br.end+gap-h*Math.min(tn(br.g),tn(s));return{x0,end:x0+pc.L}};
+  const pack=(list,best)=>{const bars=[];for(const pc of list){let c=null;
+      for(const br of bars){for(const [s,e] of [[pc.g1,pc.g2],[pc.g2,pc.g1]]){const q=place(br,pc,s,e);if(q.end<=B+1e-9){const cost=q.end-br.end;if(!c||cost<c.cost-1e-9||(best&&Math.abs(cost-c.cost)<1e-9&&q.end>c.q.end))c={br,q,s,e,cost}}}if(c&&!best)break}
+      if(!c){const br={p:[],end:0,g:0};bars.push(br);const s=Math.min(pc.g1,pc.g2),e=Math.max(pc.g1,pc.g2);c={br,q:place(br,pc,s,e),s,e}}
+      c.br.p.push({...pc,s:c.s,e:c.e,x0:c.q.x0});c.br.end=c.q.end;c.br.g=c.e}
+    return bars};
+  /* remet les pièces d'une barre dans l'ordre : onglets identiques à la suite, le moins de recoupes possible */
+  const bad=br=>br.p.reduce((n,p,i)=>n+(i&&Math.abs(br.p[i-1].e-p.s)>1e-9?1:0),0);
+  const arrange=br=>{let best=br,bb=bad(br);const seen=new Set();
+    br.p.forEach((first,fi)=>{for(const [s0,e0] of [[first.g1,first.g2],[first.g2,first.g1]]){
+      const key=[first.L,s0,e0].join();if(seen.has(key))continue;seen.add(key);
+      const nb={p:[],end:0,g:0},left=br.p.filter((_,i)=>i!==fi);
+      const add=(pc,s,e,q)=>{nb.p.push({...pc,s,e,x0:q.x0});nb.end=q.end;nb.g=e};
+      add(first,s0,e0,place(nb,first,s0,e0));
+      while(left.length){let c=null;left.forEach((pc,i)=>{for(const [s,e] of [[pc.g1,pc.g2],[pc.g2,pc.g1]]){const q=place(nb,pc,s,e),rank=(Math.abs(nb.g-s)<1e-9?0:1e6)+q.end-nb.end-pc.L-(e===nb.g?.001:0);if(!c||rank<c.rank)c={i,pc,s,e,q,rank}}});
+        add(c.pc,c.s,c.e,c.q);left.splice(c.i,1)}
+      const n=bad(nb);if(nb.end<=B+1e-9&&(n<bb||(n===bb&&nb.end<best.end-1e-9))){best=nb;bb=n}}});
+    return best};
+  const tidy=bs=>bs.map(arrange);
+  const score=bs=>bs.length*1e9+bs.reduce((n,v)=>n+bad(v),0)*1e5-Math.max(...bs.map(v=>B-v.end));
+  const sorted=[...pieces].sort((p,q)=>q.L-p.L),grouped=[...pieces].sort((p,q)=>Math.max(q.g1,q.g2)-Math.max(p.g1,p.g2)||q.L-p.L);
+  let out=null,order=sorted;const keep=(c,o)=>{if(!out||score(c)<score(out)){out=c;order=o}};
+  for(const o of [sorted,grouped])for(const m of [false,true])keep(tidy(pack(o,m)),o);
+  /* essai avec des barres séparées pour chaque type de coupe */
+  const fam=new Map();for(const p of sorted){const key=[Math.min(p.g1,p.g2),Math.max(p.g1,p.g2)].join();if(!fam.has(key))fam.set(key,[]);fam.get(key).push(p)}
+  for(const m of [false,true])keep(tidy([...fam.values()].flatMap(l=>pack(l,m))),grouped);
+  /* essai avec moins de barres, en répartissant les pièces entre elles */
+  const spread=(list,N)=>{const bars=Array.from({length:N},()=>({p:[],end:0,g:0}));
+    for(const pc of list){let c=null;for(const br of bars)for(const [s,e] of [[pc.g1,pc.g2],[pc.g2,pc.g1]]){const q=place(br,pc,s,e);if(q.end<=B+1e-9&&(!c||q.end<c.q.end))c={br,q,s,e}}
+      if(!c)return null;c.br.p.push({...pc,s:c.s,e:c.e,x0:c.q.x0});c.br.end=c.q.end;c.br.g=c.e}
+    return bars.filter(v=>v.p.length)};
+  const mini=Math.max(1,Math.ceil(pieces.reduce((n,p)=>n+(p.L+p.petite)/2,0)/B));
+  for(let N=mini;N<out.length;N++){let found=false;for(const o of [sorted,grouped]){const c=spread(o,N);if(c){keep(tidy(c),o);found=true}}if(found)break}
+  let seed=7;const rnd=()=>(seed=(seed*48271)%2147483647)/2147483647;
+  const tries=Math.min(600,Math.floor(30000/pieces.length));
+  for(let i=0;i<tries;i++){const o=[...order],u=Math.floor(rnd()*o.length),v=Math.floor(rnd()*o.length);[o[u],o[v]]=[o[v],o[u]];const c=tidy(pack(o,true));if(score(c)<=score(out)){out=c;order=o}}
+  const tot=pieces.reduce((s,p)=>s+p.L,0),net=pieces.reduce((s,p)=>s+(p.L+p.petite)/2,0),kgm=(sh==='o'?PI*(a-t)*t:(2*(a+b)-4*t)*t)*rho/1000;
+  const name=p=>f(p.L)+(p.s||p.e?` (${f(p.s)}°/${f(p.e)}°)`:'');
+  const groups=new Map();for(const br of out){const key=br.p.map(name).join('|');const g=groups.get(key)||{br,n:0};g.n++;groups.set(key,g)}
+  const bars=[...groups.values()].map(({br,n})=>{const m=new Map();br.p.forEach(p=>m.set(name(p),(m.get(name(p))||0)+1));
+    const k1=1000/B,shapes=br.p.map((p,i)=>{const lo=i%2?1:23,sh_=i%2?23:1,d1=h*tn(p.s),d2=h*tn(p.e);
+      return `<polygon points="${p.x0*k1},${lo} ${(p.x0+p.L)*k1},${lo} ${(p.x0+p.L-d2)*k1},${sh_} ${(p.x0+d1)*k1},${sh_}" fill="var(--acc)"/>`}).join('');
+    return `<p class="n"><b>${n} barre${n>1?'s':''}</b> : ${[...m].map(([l,q])=>q+' × '+l).join('  +  ')} (chute ${f(B-br.end,0)} mm)</p><svg viewBox="0 0 1000 24" preserveAspectRatio="none" style="height:24px;margin-top:3px" role="img" aria-label="Répartition dans la barre">${shapes}</svg>`}).join('');
+  const uniq=[...new Map(pieces.map(p=>[[p.L,p.g1,p.g2].join(),p])).values()];
+  lastPlan={title:`${{c:'Tube carré',r:'Tube rectangle',o:'Tube rond'}[sh]} ${sh==='o'?'Ø '+f(a):f(a)+' x '+f(b)} x ${f(t)} mm - ${$('k_m').value}${sh==='r'?' - onglet sur le côté '+f(h):''}`,
+   summary:[`Barres à sortir : ${out.length} de ${f(B)} mm`,`Trait de scie : ${f(sc)} mm - affranchissement : ${f(x)} mm`,`Perte totale : ${f(100*(1-net/(out.length*B)),1)} % - masse des barres : ${f(out.length*B/1000*kgm,1)} kg`],
+   pieces:uniq.map(p=>[f(p.L)+' mm',String(pieces.filter(q=>q.L===p.L&&q.g1===p.g1&&q.g2===p.g2).length),f(p.g1)+'° / '+f(p.g2)+'°',f(p.petite,1)+' mm']),
+   bars:[...groups.values()].map(({br,n})=>({n,chute:f(B-br.end,0),cuts:br.p.map(name),shapes:br.p.map((p,i)=>{const lo=i%2?0:1,hi=1-lo,d1=h*tn(p.s),d2=h*tn(p.e);return[[p.x0/B,lo],[(p.x0+p.L)/B,lo],[(p.x0+p.L-d2)/B,hi],[(p.x0+d1)/B,hi]]})}))};
+  return res([['Barres à sortir',out.length],['Perte totale',f(100*(1-net/(out.length*B)),1)+' %'],['Masse au mètre',f(kgm,2)+' kg/m'],['Masse des pièces',f(net/1000*kgm,1)+' kg'],['Masse des barres',f(out.length*B/1000*kgm,1)+' kg']])
+   +'<h3>Cotes de contrôle</h3>'+tbl(['Grande longueur','Angles','Petite longueur'],uniq.map(p=>[f(p.L),f(p.g1)+'° / '+f(p.g2)+'°',f(p.petite,1)]))
+   +'<h3>Plan de coupe</h3>'+bars+note("Entre deux pièces au même angle, une seule coupe : retournez le tube d'un demi-tour ou pivotez la scie selon le cas. Les deux bouts d'une pièce sont opposés, comme pour un cadre ; des coupes parallèles ne sont pas gérées. Masse des tubes carrés et rectangles approchée.");}};
+
+const MAT=['Acier S235 / S355','Inox 304L','Inox 316L','Alu 1050','Alu 5754 / 5083','Alu 6060 / 6082','Acier galvanisé','Cuivre'];
+T.compat={n:"Compatibilité",t:"Compatibilité et métal d'apport",
+ form:()=>`<div class="f">${sel('m_a','Métal A',MAT.map((m,i)=>[i,m]),0)}${sel('m_b','Métal B',MAT.map((m,i)=>[i,m]),1)}</div>`,
+ calc(){const [a,b]=[+$('m_a').value,+$('m_b').value].sort((x,y)=>x-y);const alu=i=>i>=3&&i<=5,st=i=>i===0||i===6,ss=i=>i===1||i===2;
+  let ok='Soudable à l\'arc',ap,c='';
+  if(alu(a)!==alu(b)){ok='Non soudable directement';ap='Aucun';c='Assemblage mécanique avec isolation (corrosion galvanique) ou jonction bimétallique.'}
+  else if(alu(a)){ap=a===3&&b===3?'1050 (Al99,5) ou 4043':a===5||b===5?(a===4?'5356 ou 5183':'4043 ou 5356'):'5356 ou 5183';c='Dégraisser, puis brosser avec une brosse inox réservée à l\'alu. Argon.'}
+  else if(a===7||b===7){ok=a===b?'Soudable avec préchauffage':'Cas particulier';ap=a===b?'CuSn (ERCu)':ss(a)||ss(b)||st(a)?'Base nickel ou CuAl, à qualifier':'À qualifier';c='Le cuivre évacue fortement la chaleur. Essais nécessaires.'}
+  else if(ss(a)&&ss(b)){ap=a===1&&b===1?'308L':a===2?'316L':'316L ou 308L';c='Limiter la chaleur. Protéger l\'envers à l\'argon.'}
+  else if((st(a)&&ss(b))||(ss(a)&&st(b))){ap='309L';c='Liaison hétérogène. '+(a===6||b===6?'Retirer le zinc avant soudage. ':'')+'Le joint côté acier reste sensible à la corrosion.'}
+  else{ap='G3Si1 (ER70S-6), électrode E42';c=a===6||b===6?'Meuler le zinc, aspirer les fumées, puis retoucher à la peinture au zinc.':'Préchauffage à étudier sur S355 épais (au-delà d\'environ 25 mm).'}
+  return res([['Verdict',ok],['Métal d\'apport',ap]])+note(c);}};
+
+T.brid={n:"Bridage",t:"Bridage, pointage et planéité",
+ form:()=>`<div class="f">${inp('d_e','Épaisseur (mm)',3)}${inp('d_L','Longueur à souder (mm)',1000)}</div>`,
+ calc(){const e=num('d_e'),L=num('d_L');if(!(e>0&&L>0))return err("Saisissez épaisseur et longueur.");
+  const pas=Math.min(300,Math.max(30,25*e)),n=Math.ceil(L/pas)+1;
+  const rng=['30 à 120','120 à 400','400 à 1000','1000 à 2000','2000 à 4000','4000 à 8000'],tol=[[.5,1,1.5,2.5],[1,1.5,3,5],[1.5,3,5.5,9],[2,4.5,9,14],[3,6,11,18],[4,8,16,26]];
+  return res([['Nombre de points',n],['Entraxe',f(L/(n-1),0)+' mm'],['Longueur d\'un point',f(Math.max(8,3*e),0)+' à '+f(Math.max(15,5*e),0)+' mm']])
+  +'<h3>Limiter la déformation</h3>'+tbl(['Moyen','Comment faire'],[['Pointage','Partir du milieu, alterner vers les deux bouts.'],['Pas de pèlerin','Cordons courts de 100 à 200 mm, chacun soudé vers le précédent.'],['Alternance','Souder en symétrie de part et d\'autre de la fibre neutre.'],['Bridage','Serre-joints, cales et fers raidisseurs ; débrider à froid.'],['Contre-déformation','Incliner les pièces à l\'opposé du retrait, réglé sur un essai.'],['Chaleur','Gorge juste nécessaire, peu de passes larges inutiles.']],'w')
+  +'<h3>Tolérances de planéité et rectitude, ISO 13920 (mm)</h3>'+tbl(['Longueur','E','F','G','H'],rng.map((r,i)=>[r,...tol[i].map(v=>f(v))]))+note("Le pointage proposé est une règle d'atelier, à adapter à la matière (inox et alu : points plus rapprochés).");}};
+
+T.outils={n:"Poids / Trigo",t:"Poids de tôle, équerrage et perçage",
+ form:()=>`<h3>Tôle</h3><div class="f">${inp('o_L','Longueur (mm)',2000)}${inp('o_l','Largeur (mm)',1000)}${inp('o_e','Épaisseur (mm)',5)}${sel('o_m','Matière',Object.keys(RHO),'Acier')}</div><h3>Trous sur un cercle</h3><div class="f">${inp('o_D','Ø de perçage (mm)',180)}${inp('o_n','Nombre de trous',8)}</div>`,
+ calc(){const L=num('o_L'),l=num('o_l'),e=num('o_e'),D=num('o_D'),n=Math.round(num('o_n'));
+  if(!(L>0&&l>0&&e>0&&D>0&&n>=2&&n<=200))return err("Vérifiez les valeurs.");
+  return res([['Masse de la tôle',f(L*l*e*RHO[$('o_m').value]/1e6,2)+' kg'],['Diagonale d\'équerrage',f(Math.hypot(L,l),1)+' mm'],['Corde entre deux trous',f(D*Math.sin(PI/n),2)+' mm']])
+  +tbl(['Trou','X','Y'],Array.from({length:n},(_,k)=>{const a=2*PI*k/n;return[k+1,f(D/2*Math.sin(a),2),f(D/2*Math.cos(a),2)]}))+note("X et Y depuis le centre, trou 1 en haut, sens horaire.");}};
+
+/* ---------- gabarit PDF échelle 1:1, pages A4 ---------- */
+function makePDF(paths,title){
+ const all=paths.flatMap(p=>p.pts),x0=Math.min(...all.map(p=>p[0]))-1,y0=Math.min(...all.map(p=>p[1]))-1;
+ const W=Math.max(...all.map(p=>p[0]))+1-x0,H=Math.max(...all.map(p=>p[1]))+1-y0,M=12;
+ const lay=[[210,297],[297,210]].map(([pw,ph])=>({pw,ph,uw:pw-2*M,uh:ph-2*M,nx:Math.ceil(W/(pw-2*M)),ny:Math.ceil(H/(ph-2*M))})).sort((a,b)=>a.nx*a.ny-b.nx*b.ny)[0];
+ const {pw,ph,uw,uh,nx,ny}=lay,n=nx*ny;
+ if(n>100)return{n};
+ const k=72/25.4,P=(x,y)=>(x*k).toFixed(2)+' '+((ph-y)*k).toFixed(2);
+ const text=(x,y,t)=>`BT /F1 8 Tf ${P(x,y)} Td (${t}) Tj ET\n`;
+ const streams=[];
+ for(let r=0;r<ny;r++)for(let c=0;c<nx;c++){
+  let s=`q ${(M*k).toFixed(2)} ${(M*k).toFixed(2)} ${(uw*k).toFixed(2)} ${(uh*k).toFixed(2)} re W n\n`;
+  for(const p of paths){s+=(p.dash?'[8 5] 0 d ':'[] 0 d ')+((p.w||2)<2?'0.3':'0.8')+' w\n'+p.pts.map((q,i)=>P(M+q[0]-x0-c*uw,M+q[1]-y0-r*uh)+(i?' l':' m')).join('\n')+(p.close?'\nh':'')+'\nS\n'}
+  for(const t of paths.texts||[])s+=text(M+t[0]-x0-c*uw+1,M+t[1]-y0-r*uh,String(t[2]).replace(/[^ -~]/g,' ').replace(/[()\\]/g,''));
+  s+=`Q\n[2 3] 0 d 0.4 w 0.6 G ${(M*k).toFixed(2)} ${(M*k).toFixed(2)} ${(uw*k).toFixed(2)} ${(uh*k).toFixed(2)} re S 0 G [] 0 d\n`;
+  s+=text(M,8,`${title} - ligne ${r+1}/${ny}, colonne ${c+1}/${nx} - imprimer en taille reelle 100 %`);
+  s+=`0.8 w ${P(M,ph-7)} m ${P(M+100,ph-7)} l S ${P(M,ph-9)} m ${P(M,ph-5)} l S ${P(M+100,ph-9)} m ${P(M+100,ph-5)} l S\n`+text(M+104,ph-6,'controle : 100 mm');
+  streams.push(s);
+ }
+ const objs=['<</Type/Catalog/Pages 2 0 R>>',`<</Type/Pages/Count ${n}/Kids[${streams.map((_,i)=>(4+2*i)+' 0 R').join(' ')}]>>`,'<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>'];
+ streams.forEach((s,i)=>{objs.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${(pw*k).toFixed(2)} ${(ph*k).toFixed(2)}]/Resources<</Font<</F1 3 0 R>>>>/Contents ${5+2*i} 0 R>>`);objs.push(`<</Length ${s.length}>>\nstream\n${s}endstream`)});
+ let out='%PDF-1.4\n';const off=objs.map((o,i)=>{const at=out.length;out+=`${i+1} 0 obj\n${o}\nendobj\n`;return at});
+ const xr=out.length;
+ out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${objs.length+1}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`;
+ return{n,pdf:out};
+}
+/* ---------- plan de débit PDF, A4 portrait ---------- */
+function planPDF(d){
+ const k=72/25.4,PW=210,PH=297,M=12,pages=[];let s='',y=0;
+ const clean=t=>String(t).replace(/[\u00a0\u202f]/g,' ').replace(/[^\x20-\xff]/g,'?').replace(/[\\()]/g,'\\$&');
+ const P=(x,yy)=>(x*k).toFixed(2)+' '+((PH-yy)*k).toFixed(2);
+ const text=(x,yy,t,size=9,bold=false)=>{s+=`BT /F${bold?2:1} ${size} Tf ${P(x,yy)} Td (${clean(t)}) Tj ET\n`};
+ const line=(x1,y1,x2,y2)=>{s+=`0.3 w ${P(x1,y1)} m ${P(x2,y2)} l S\n`};
+ const newPage=()=>{if(s)pages.push(s);s='';y=M+6;text(M,y,'Plan de débit',16,true);text(PW-M-42,y,'Date : '+new Date().toLocaleDateString('fr-FR'));y+=7;text(M,y,d.title,10);y+=4;line(M,y,PW-M,y);y+=6};
+ const need=h=>{if(y+h>PH-M-6)newPage()};
+ newPage();
+ for(const l of d.summary){text(M,y,l,10);y+=5}
+ y+=3;text(M,y,'Liste des pièces',11,true);y+=6;
+ const cols=[M,M+38,M+60,M+95],head=()=>{['Grande longueur','Qté','Angles','Petite longueur'].forEach((h,i)=>text(cols[i],y,h,9,true));y+=2;line(M,y,M+130,y);y+=4.5};
+ head();
+ for(const r of d.pieces){if(y>PH-M-12){newPage();head()}r.forEach((v,i)=>text(cols[i],y,v));y+=4.8}
+ y+=5;need(30);text(M,y,'Coupes, barre par barre (de gauche à droite)',11,true);y+=7;
+ const W=PW-2*M;let num=1;
+ for(const b of d.bars){
+  const lines=[];let cur='';
+  b.cuts.forEach((c,i)=>{const t=(i+1)+') '+c;if(cur&&cur.length+t.length>100){lines.push(cur);cur=t}else cur+=(cur?'    ':'')+t});lines.push(cur);
+  need(20+Math.min(lines.length,40)*4.3);
+  const last=num+b.n-1;
+  text(M,y,(b.n>1?`Barres ${num} à ${last} (${b.n} identiques)`:`Barre ${num}`)+` - chute ${b.chute} mm`,10,true);num=last+1;y+=2.5;
+  s+=`0.3 w ${P(M,y+8)} ${(W*k).toFixed(2)} ${(8*k).toFixed(2)} re S\n`;
+  b.shapes.forEach((q,i)=>{s+='0.8 g 0.4 w '+q.map((p,j)=>P(M+p[0]*W,y+p[1]*8)+(j?' l':' m')).join(' ')+' h B 0 g\n';
+   const xs=q.map(p=>p[0]);if((Math.max(...xs)-Math.min(...xs))*W>6)text(M+(Math.max(...xs)+Math.min(...xs))/2*W-1,y+5.3,String(i+1),8,true)});
+  y+=12;
+  for(const l of lines){need(5);text(M,y,l);y+=4.3}
+  for(const box of ['Coupé [  ]']){need(5);text(PW-M-20,y,box);y+=6}
+ }
+ need(12);y+=2;text(M,y,"Longueurs pointe à pointe. Vérifiez la première pièce avant de couper la série.",8);
+ pages.push(s);
+ const n=pages.length;
+ const objs=['<</Type/Catalog/Pages 2 0 R>>',`<</Type/Pages/Count ${n}/Kids[${pages.map((_,i)=>(5+2*i)+' 0 R').join(' ')}]>>`,'<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>','<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>'];
+ pages.forEach((c,i)=>{c+=`BT /F1 8 Tf ${P(PW-M-18,PH-6)} Td (Page ${i+1}/${n}) Tj ET\n`;objs.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${(PW*k).toFixed(2)} ${(PH*k).toFixed(2)}]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents ${6+2*i} 0 R>>`);objs.push(`<</Length ${c.length}>>\nstream\n${c}endstream`)});
+ let out='%PDF-1.4\n';const off=objs.map((o,i)=>{const at=out.length;out+=`${i+1} 0 obj\n${o}\nendobj\n`;return at});
+ const xr=out.length;
+ out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${objs.length+1}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`;
+ return{n,pdf:Uint8Array.from(out,c=>c.charCodeAt(0))};
+}
+
+const dlReady=window.claude?.use?window.claude.use('downloads'):Promise.resolve(undefined);
+function saveButton(pdf,name,text){
+ const box=document.createElement('p'),b=document.createElement('button'),m=document.createElement('span');b.type='button';b.textContent=text;m.className='n';m.setAttribute('role','status');
+ b.onclick=async()=>{const data=new Blob([pdf],{type:'application/pdf'}),filename=name+'.pdf';
+  const bloque=" Cet aperçu bloque les téléchargements. Ouvrez la page en ligne, ou le fichier dans Chrome ou Safari.";
+  m.textContent=' Préparation…';
+  try{const d=await Promise.race([dlReady,new Promise(r=>setTimeout(r,8000,null))]);
+   if(d){await d.save({filename,data});m.textContent=' PDF enregistré.';return}
+   if(d===null){m.textContent=bloque;return}
+   const file=new File([data],filename,{type:'application/pdf'});
+   if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file]});m.textContent=''}catch(e){m.textContent=e.name==='AbortError'?' Annulé.':' Le PDF n\'a pas pu être partagé.'}return}
+   const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();
+   m.textContent=window.self===window.top?' Téléchargement lancé : regardez dans le dossier Téléchargements.':bloque;
+  }catch(e){const c=e&&e.code;m.textContent=c==='declined'?' Enregistrement annulé.':c==='host_unavailable'?' Cette application ne sait pas enregistrer de fichier : ouvrez la page dans un navigateur.':` Le PDF n'a pas pu être enregistré (${c||e&&e.message||'erreur inconnue'}).`}};
+ box.append(b,m);return box;
+}
+function pdfButton(paths,name,label){
+ const {n,pdf}=makePDF(paths,name);
+ if(!pdf){const box=document.createElement('p');box.className='n';box.textContent=`Gabarit trop grand pour l'impression A4 (${n} pages) : reportez les cotes du tableau.`;return box}
+ return saveButton(pdf,name,`${label} (PDF 1:1, ${n} page${n>1?'s':''} A4)`);
+}
+
+/* ---------- navigation ---------- */
+let cur=T[store.get('tool')]?store.get('tool'):'pliage';
+function update(){lastPaths=null;holePaths=null;lastPlan=null;let h;try{h=T[cur].calc()}catch(e){h=err("Calcul impossible avec ces valeurs.")}$('out').innerHTML=h;
+ if(lastPlan){const {n,pdf}=planPDF(lastPlan);$('out').querySelector('.res').after(saveButton(pdf,'plan-de-debit',`Télécharger le plan de débit (PDF, ${n} page${n>1?'s':''})`))}
+ if(cur==='iso'||!lastPaths)return;
+ const first=$('out').querySelector('svg'),all=$('out').querySelectorAll('svg');
+ first.after(pdfButton(lastPaths,'gabarit-'+cur,'Gabarit'));
+ if(holePaths&&all.length>1)all[1].after(pdfButton(holePaths,'gabarit-trou-collecteur','Gabarit du trou'));}
+function show(k){cur=k;store.set('tool',k);
+ $('nav').innerHTML=Object.entries(T).map(([id,t])=>`<button type="button" data-k="${id}" aria-current="${id===k}">${t.n}</button>`).join('');
+ $('page').innerHTML=`<h2>${T[k].t}</h2>${T[k].form()}<div id="out"></div>`;update();}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.k)});
+$('page').addEventListener('click',e=>{const b=e.target.closest('button[data-add],button[data-del]');if(!b)return;
+ const r=readRows();if(b.dataset.add)r.push(['',1,0,0]);else{r.splice(+b.dataset.del,1);if(!r.length)r.push(['',1,0,0])}
+ store.set('k_rows',JSON.stringify(r));r.forEach((row,i)=>row.forEach((v,j)=>store.set(`kr_${i}_${j}`,v)));show('debit')});
+$('page').addEventListener('input',e=>{if(e.target.id){if(!e.target.closest('.kr'))store.set(e.target.id,e.target.value);update()}});
+show(cur);
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>

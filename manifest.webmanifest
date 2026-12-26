@@ -1,0 +1,1 @@
+{"name": "Abaque chaudronnier", "short_name": "Abaque", "lang": "fr", "start_url": "./", "display": "standalone", "background_color": "#10171d", "theme_color": "#0b63a5", "icons": [{"src": "icone.png", "sizes": "512x512", "type": "image/png"}]}
